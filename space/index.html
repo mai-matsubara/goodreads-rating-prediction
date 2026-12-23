@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which rating model would you ship?</title>
+<meta name="description" content="Four models predict how readers rate comics. Choose one from its error, then see what it was allowed to know.">
+<meta name="color-scheme" content="light">
+<style>
+  :root { --bg:#f3f5f9; --card:#fff; --ink:#0f1a30; --body:#2a3448; --muted:#5e6a80; --line:#dde3ed; --line2:#c3cddd;
+    --navy:#14284b; --navy2:#1f3b6e; --tint:#e7edf6; --amber:#f2b01e; --track:#e3e8f0; --good:#1f6b46; --bad:#a03a24;
+    --serif:"Charter","Iowan Old Style","Source Serif 4",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:var(--navy2); }
+  main, .in { max-width:920px; margin:0 auto; padding:0 24px; }
+  header { background:var(--navy); color:#d3dcec; padding:44px 0 40px; }
+  h1, h2 { font-family:var(--serif); font-weight:400; letter-spacing:-.015em; line-height:1.15; text-wrap:balance; }
+  h1 { color:#fff; font-size:clamp(30px,5vw,42px); margin:0 0 14px; }
+  header p { margin:0; font-size:17.5px; max-width:38em; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:32px; margin:28px 0; }
+  h2 { color:var(--ink); font-size:27px; margin:0 0 8px; }
+  h3 { color:var(--ink); font-size:16px; margin:0 0 4px; }
+  section > p { margin:0 0 20px; max-width:42em; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
+
+  .models { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .model { text-align:left; background:#fff; border:1.5px solid var(--line2); border-radius:12px; padding:16px; display:flex; flex-direction:column; }
+  .model:hover { border-color:var(--navy2); }
+  .model .name { font-weight:600; color:var(--ink); }
+  .model .miss { font-size:30px; font-weight:700; color:var(--ink); line-height:1.2; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .model small { color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .model[aria-pressed=true] { border-color:var(--navy2); box-shadow:0 0 0 2px var(--navy2); }
+  .model .why { display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:14.5px; line-height:1.45; }
+  .shown .model .why { display:block; }
+  .model .can { display:block; font-weight:600; margin-top:8px; }
+  .can.yes { color:var(--good); } .can.no { color:var(--bad); }
+  .verdict { margin-top:20px; padding:18px 20px; border-radius:12px; background:var(--tint); color:var(--ink); }
+  .verdict p { margin:0; } .verdict b { display:block; margin-bottom:2px; }
+  .again { margin-top:14px; background:none; border:0; padding:4px 0; color:var(--navy2); text-decoration:underline; }
+
+  .play { display:grid; grid-template-columns:1fr 1fr; gap:36px; }
+  fieldset { border:0; padding:0; margin:0 0 22px; min-width:0; }
+  legend { font-weight:600; color:var(--ink); padding:0; margin-bottom:8px; }
+  label { display:grid; grid-template-columns:1fr auto; font-size:14.5px; margin-bottom:12px; }
+  label output { font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+  input[type=range] { grid-column:1/-1; width:100%; height:28px; margin:0; accent-color:var(--navy2); }
+  input:disabled { opacity:.35; }
+  .pred { font-size:52px; font-weight:700; color:var(--ink); line-height:1; font-variant-numeric:tabular-nums; }
+  .pred small { font-size:17px; font-weight:400; color:var(--muted); }
+  .stars { position:relative; display:inline-block; font-size:30px; letter-spacing:3px; line-height:1.2; color:var(--track); margin:8px 0 14px; white-space:nowrap; }
+  .stars i { position:absolute; left:0; top:0; overflow:hidden; color:var(--amber); font-style:normal; }
+  .parts { list-style:none; margin:0 0 22px; padding:0; font-size:14.5px; }
+  .parts li { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .parts b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .bar { display:grid; grid-template-columns:76px 1fr 44px; gap:10px; align-items:center; font-size:14px; margin-top:8px; }
+  .bar div { height:16px; border-radius:4px; background:var(--track); overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:4px; background:var(--navy2); }
+  .bar .g { background:var(--amber); }
+  .bar b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .note { font-size:14px; color:var(--muted); margin:14px 0 0; }
+  .about p { margin:0 0 12px; } .about p:last-child { margin:0; }
+  @media (max-width:760px) { .models { grid-template-columns:1fr 1fr; } .play { grid-template-columns:1fr; gap:12px; } section { padding:24px 20px; } main, .in { padding:0 16px; } }
+  @media (max-width:420px) { .shown .models { grid-template-columns:1fr; } .model { padding:14px; } }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Which rating model would you ship?</h1>
+  <p>Four models predict how many stars a reader will give a comic they have not read yet. All were tested on the same 85,319 Goodreads ratings from 2017.</p>
+</div></header>
+<main>
+
+<section id="choose" aria-labelledby="h-choose">
+  <h2 id="h-choose">Choose from the error alone</h2>
+  <p>The number is the typical miss in stars, so lower is better. Pick the model you would put into a real recommender.</p>
+  <div class="models" id="models"></div>
+  <div id="verdict" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-play">
+  <h2 id="h-play">See how a prediction is made</h2>
+  <p>This is the simple baseline, running in your browser. The reader and the book are invented. With only a few ratings, the model stays close to the average.</p>
+  <div class="play">
+    <div>
+      <fieldset><legend>The reader</legend>
+        <label>Earlier ratings <output id="o-un"></output><input type="range" id="un" min="0" max="50" value="4"></label>
+        <label>Their average <output id="o-ua"></output><input type="range" id="ua" min="1" max="5" step="0.1" value="2.5"></label>
+      </fieldset>
+      <fieldset><legend>The book</legend>
+        <label>Earlier ratings <output id="o-bn"></output><input type="range" id="bn" min="0" max="50" value="20"></label>
+        <label>Its average <output id="o-ba"></output><input type="range" id="ba" min="1" max="5" step="0.1" value="4.4"></label>
+      </fieldset>
+    </div>
+    <div>
+      <h3>Predicted rating</h3>
+      <div class="pred"><span id="pred"></span> <small>stars</small></div>
+      <div class="stars" aria-hidden="true">★★★★★<i id="fill">★★★★★</i></div>
+      <ul class="parts">
+        <li><span>Average of all ratings</span><b id="p-mean"></b></li>
+        <li><span id="l-u"></span><b id="p-u"></b></li>
+        <li><span id="l-b"></span><b id="p-b"></b></li>
+      </ul>
+      <h3 id="seg-title"></h3>
+      <div id="seg"></div>
+    </div>
+  </div>
+  <p class="note">Simplified: it assumes this reader's other books, and this book's other readers, were average. The better model (GBDT) is not run here; its bar shows its measured error for this group in the 2017 test.</p>
+</section>
+
+<section class="about" aria-labelledby="h-about">
+  <h2 id="h-about">About this page</h2>
+  <p>It shows aggregate results only. No Goodreads reviews, book records or user data are included. The results cover one genre, comics and graphic novels, and lower error does not prove that recommendations would improve. Book facts such as shelf tags come from a late-2017 snapshot, so a few may reflect later activity.</p>
+  <p>“Typical miss” is the root mean squared error (RMSE), which counts large misses more.</p>
+  <p>Code, tests and limitations: <a href="https://github.com/mai-matsubara/goodreads-rating-prediction" target="_blank" rel="noopener">GitHub repository</a>. More projects: <a href="https://mai-matsubara.github.io/" target="_blank" rel="noopener">mai-matsubara.github.io</a>.</p>
+  <p>Data: UCSD Book Graph, from <a href="https://doi.org/10.1145/3240323.3240369" target="_blank" rel="noopener">Wan and McAuley (2018)</a> and <a href="https://doi.org/10.18653/v1/P19-1248" target="_blank" rel="noopener">Wan et al. (2019)</a>.</p>
+</section>
+
+</main>
+<script src="data.js"></script>
+<script>
+const D = window.DATA, $ = id => document.getElementById(id), f = (x, n = 2) => x.toFixed(n);
+const MODELS = [
+  { k: "gbdt", name: "Model A", real: "Gradient boosting", knew: "Earlier ratings and facts about the book.", ok: true,
+    v: ["Yes, this is the one to ship.", "It has the lowest error among the models that use only what is known before the reader starts the book."] },
+  { k: "post", name: "Model B", real: "Review text model", knew: "The review this reader wrote about this book.", ok: false,
+    v: ["This one cannot run in time.", "It reads the reader's own review of the book. When you need a recommendation, that review does not exist yet."] },
+  { k: "bias", name: "Model C", real: "Simple baseline", knew: "The reader's and the book's earlier ratings.", ok: true,
+    v: ["Safe, but there is a better choice.", "It uses only past information. Model A does too, and misses by less. The baseline is still worth keeping as the score to beat."] },
+  { k: "leak", name: "Model D", real: "Gradient boosting with a leak", knew: "Also the book's average rating from late 2017.", ok: false,
+    v: ["This score is not real.", "That average already includes ratings from the test period, so the model has partly seen the answers. It would not do this well on new ratings."] },
+];
+$("models").innerHTML = MODELS.map((m, i) => `<button class="model" aria-pressed="false" data-i="${i}">
+  <span class="name">${m.name}</span><span class="miss">${f(D.miss[m.k])}</span><small>stars, typical miss</small>
+  <span class="why"><b>${m.real}</b><br>It knew: ${m.knew}<span class="can ${m.ok ? "yes" : "no"}">${m.ok ? "✓ Known in time" : "✕ Not known in time"}</span></span></button>`).join("");
+const buttons = [...document.querySelectorAll(".model")];
+function reset() {
+  $("choose").classList.remove("shown"); $("verdict").innerHTML = "";
+  buttons.forEach(b => b.setAttribute("aria-pressed", "false")); buttons[0].focus();
+}
+buttons.forEach(b => b.addEventListener("click", () => {
+  const m = MODELS[b.dataset.i];
+  buttons.forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("choose").classList.add("shown");
+  $("verdict").innerHTML = `<div class="verdict"><b>You chose ${m.name}. ${m.v[0]}</b><p>${m.v[1]}</p></div><button class="again">Start over</button>`;
+  document.querySelector(".again").addEventListener("click", reset);
+  $("verdict").scrollIntoView({ block: "nearest" });
+}));
+
+const SEG = { "new user": "readers with no earlier ratings", "new book": "books with no earlier ratings",
+  "sparse": "readers or books with under 5 ratings", "warm": "readers and books with 5 or more ratings" };
+const signed = x => (x < -0.005 ? "−" : "+") + f(Math.abs(x));
+function draw() {
+  const [un, ua, bn, ba] = ["un", "ua", "bn", "ba"].map(k => +$(k).value);
+  const part = (n, avg) => n / (n + D.shrinkage) * (avg - D.mean);
+  const u = part(un, ua), b = part(bn, ba), p = Math.min(5, Math.max(1, D.mean + u + b));
+  $("ua").disabled = !un; $("ba").disabled = !bn;
+  $("o-un").value = un; $("o-bn").value = bn;
+  $("o-ua").value = un ? f(ua, 1) : "none yet"; $("o-ba").value = bn ? f(ba, 1) : "none yet";
+  $("pred").textContent = f(p, 1); $("fill").style.width = p / 5 * 100 + "%";
+  $("p-mean").textContent = f(D.mean); $("p-u").textContent = signed(u); $("p-b").textContent = signed(b);
+  const trust = n => Math.round(100 * n / (n + D.shrinkage)) + "%";
+  $("l-u").textContent = `This reader (${trust(un)} trusted)`; $("l-b").textContent = `This book (${trust(bn)} trusted)`;
+  const s = !un ? "new user" : !bn ? "new book" : un >= 5 && bn >= 5 ? "warm" : "sparse", r = D.segments[s];
+  $("seg-title").textContent = `Typical miss for ${SEG[s]}`;
+  $("seg").innerHTML = [["Baseline", "", r.bias], ["GBDT", "g", r.gbdt]].map(([l, c, x]) =>
+    `<div class="bar"><span>${l}</span><div><i class="${c}" style="width:${x * 100}%"></i></div><b>${f(x)}</b></div>`).join("");
+}
+["un", "ua", "bn", "ba"].forEach(k => $(k).addEventListener("input", draw)); draw();
+</script>
+</body>
+</html>

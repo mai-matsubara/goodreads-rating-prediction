@@ -2,6 +2,8 @@
 
 How many stars will a reader give a comic they have not reviewed yet? The model may only use what was known before that moment: past ratings, past reviews and facts about the book.
 
+**[Try the interactive demo](https://huggingface.co/spaces/mai-kurosawa/goodreads-rating-demo)**: choose a model from its error, then see what it was allowed to know. Its source is in [`space/`](space/).
+
 **Result:** on 85,319 ratings from 2017, a gradient-boosted model (GBDT) cut mean squared error by 4.8% against a tuned user + item bias model (0.771 vs. 0.810; gain 0.039, 95% interval [0.033, 0.045], resampling readers).
 
 ![Two panels. Left: test error by model; the GBDT has the lowest valid error, 0.771. Right: error by amount of history; the GBDT improves most on new books and least on new readers.](docs/img/test-error.png)
