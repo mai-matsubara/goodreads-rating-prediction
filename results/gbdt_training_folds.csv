@@ -1,0 +1,5 @@
+fold,history_end,target_rows,role
+0,2014-07-01,36624,train
+1,2015-01-01,46267,train
+2,2015-07-01,50093,train
+3,2016-01-01,57705,"early-stopping, then refit"

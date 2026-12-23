@@ -1,0 +1,16 @@
+# Data never enters this repository (see "Data" in the README)
+data/
+*.gz
+*.parquet
+*.json
+*.jsonl
+*.ipynb
+*.pdf
+*.html
+*predictions*
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
